@@ -274,6 +274,7 @@ describe('PopupPositioner', () => {
 
     expect(popup.style.bottom).toBe('calc(anchor(top) + var(--media-popover-side-offset, 0px))');
     expect(popup.style.left).toBe('calc(anchor(center) + var(--media-popover-align-offset, 0px))');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('--settings');
 
     wrapper.style.transform = 'translate(-50%, -50%)';
     positioner.sync(options);
@@ -281,6 +282,14 @@ describe('PopupPositioner', () => {
     expect(popup.style.bottom).toBe('calc(100% - 200px)');
     expect(popup.style.left).toBe('60px');
     expect(popup.style.translate).toBe('none');
+    // Firefox shifts a popup that has a default anchor by the page scroll, even when no inset uses `anchor()`.
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('');
+
+    wrapper.style.transform = '';
+    positioner.sync(options);
+
+    expect(popup.style.bottom).toBe('calc(anchor(top) + var(--media-popover-side-offset, 0px))');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('--settings');
 
     positioner.cleanup();
     wrapper.remove();
@@ -334,6 +343,7 @@ describe('PopupPositioner', () => {
 
     expect(popup.style.bottom).toBe('calc(100% - 200px)');
     expect(popup.style.left).toBe('60px');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('');
 
     resolvedBottom = '400px';
     positioner.sync(options);
