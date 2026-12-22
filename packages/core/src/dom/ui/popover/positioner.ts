@@ -173,6 +173,14 @@ export class PopupPositioner {
     // `anchor()` ignores ancestor transforms in some engines while the rects below include them, so mixing the two
     // misplaces the popup. The manual path uses rects for everything.
     const anchorSupported = supportsAnchorPositioning() && !this.#anchorStale && !hasTransformedAncestor(trigger);
+
+    // Firefox shifts a popup that has a default anchor by the page scroll, even when no inset uses `anchor()`,
+    // so the manual path must not leave one on the popup.
+    if (this.#triggerAnchorName) {
+      if (anchorSupported) options.popup.style.setProperty('position-anchor', this.#triggerAnchorName);
+      else options.popup.style.removeProperty('position-anchor');
+    }
+
     // Fallback coordinates are relative to the popup's containing block, which is the viewport only in the top layer.
     const origin = anchorSupported ? { x: 0, y: 0 } : getFixedContainingBlockOrigin(options.popup);
     const triggerRect = offsetRect(trigger.getBoundingClientRect(), origin);
@@ -262,7 +270,6 @@ export class PopupPositioner {
     if (this.#triggerAnchorAdded) names.push(generatedName);
 
     trigger.style.setProperty('anchor-name', names.join(', '), triggerAnchor.priority);
-    popup.style.setProperty('position-anchor', generatedName);
   }
 
   #restoreAnchorStyles(): void {
