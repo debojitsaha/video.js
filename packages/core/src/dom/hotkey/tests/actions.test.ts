@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { HotkeyActionContext } from '../actions';
-import { isHotkeyToggleAction, resolveHotkeyAction } from '../actions';
+import { isHotkeyActionSupported, isHotkeyToggleAction, resolveHotkeyAction } from '../actions';
 
 function mockStore(state: Record<string, unknown>) {
   return { state } as HotkeyActionContext['store'];
@@ -55,6 +55,16 @@ describe('isHotkeyToggleAction', () => {
     expect(isHotkeyToggleAction('volumeStep')).toBe(false);
     expect(isHotkeyToggleAction('speedUp')).toBe(false);
     expect(isHotkeyToggleAction('seekToPercent')).toBe(false);
+  });
+});
+
+describe('isHotkeyActionSupported', () => {
+  it('returns true when the player has the feature the action controls', () => {
+    expect(isHotkeyActionSupported('togglePictureInPicture', mockStore({ isPictureInPicture: false }))).toBe(true);
+  });
+
+  it('returns false when the player lacks the feature the action controls', () => {
+    expect(isHotkeyActionSupported('togglePictureInPicture', mockStore({ paused: true }))).toBe(false);
   });
 });
 

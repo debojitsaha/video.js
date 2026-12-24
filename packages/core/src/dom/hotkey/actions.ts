@@ -4,7 +4,16 @@ import { isUndefined } from '@videojs/utils/predicate';
 import type { HotkeyActionName } from '../../core/ui/hotkey/core';
 import { MEDIA_INPUT_ACTION_OVERRIDES } from '../media-actions';
 import type { AnyPlayerStore } from '../player';
-import { selectBuffer, selectTextTrack, selectTime } from '../store/selectors';
+import {
+  selectBuffer,
+  selectFullscreen,
+  selectPiP,
+  selectPlayback,
+  selectPlaybackRate,
+  selectTextTrack,
+  selectTime,
+  selectVolume,
+} from '../store/selectors';
 
 export type { HotkeyActionName } from '../../core/ui/hotkey/core';
 
@@ -66,6 +75,28 @@ const HOTKEY_ACTIONS: Record<HotkeyActionName, HotkeyActionResolver> = {
     time.seek((percent / 100) * duration);
   },
 };
+
+const HOTKEY_ACTION_FEATURES = {
+  togglePaused: selectPlayback,
+  toggleMuted: selectVolume,
+  toggleFullscreen: selectFullscreen,
+  toggleSubtitles: selectTextTrack,
+  togglePictureInPicture: selectPiP,
+  seekStep: selectTime,
+  volumeStep: selectVolume,
+  speedUp: selectPlaybackRate,
+  speedDown: selectPlaybackRate,
+  seekToPercent: selectTime,
+};
+
+/**
+ * Whether the player has the feature an action controls. Without it the key is left to the page.
+ *
+ * @internal
+ */
+export function isHotkeyActionSupported(name: HotkeyActionName, store: AnyPlayerStore): boolean {
+  return !isUndefined(HOTKEY_ACTION_FEATURES[name](store.state));
+}
 
 /** @internal */
 export function resolveHotkeyAction(name: string): HotkeyActionResolver | undefined {

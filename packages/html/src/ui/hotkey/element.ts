@@ -1,5 +1,5 @@
 import type { HotkeyProps } from '@videojs/core';
-import { createHotkey, isHotkeyToggleAction, resolveHotkeyAction } from '@videojs/core/dom';
+import { createHotkey, isHotkeyActionSupported, isHotkeyToggleAction, resolveHotkeyAction } from '@videojs/core/dom';
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
 
@@ -59,7 +59,7 @@ export class HotkeyElement extends UIElement {
     if (!this.keys || !this.action || !store || !container) return;
 
     const resolver = resolveHotkeyAction(this.action);
-    if (!resolver) return;
+    if (!resolver || !isHotkeyActionSupported(this.action, store)) return;
 
     const { value, action } = this;
 

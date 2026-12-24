@@ -77,6 +77,23 @@ describe('HotkeyElement', () => {
 
     expect(provider.store.state.setVolume).toHaveBeenCalledExactlyOnceWith(0.45);
   });
+
+  it('leaves the key to the page when the player lacks the action feature', async () => {
+    const provider = document.createElement('test-hotkey-provider') as TestHotkeyProviderElement;
+    const el = createElement(HotkeyElement);
+
+    el.keys = 'i';
+    el.action = 'togglePictureInPicture';
+    provider.append(el);
+    document.body.append(provider);
+    await el.updateComplete;
+
+    const event = new KeyboardEvent('keydown', { key: 'i', bubbles: true, cancelable: true });
+
+    provider.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
 });
 
 describe('AriaKeyShortcutsController', () => {

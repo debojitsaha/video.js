@@ -9,7 +9,7 @@ import { useHotkeyShortcut } from '../use-hotkey-shortcut';
 
 function createContextValue(container: HTMLElement): PlayerContextValue {
   return {
-    store: createMockStore() as any,
+    store: createMockStore({ paused: true }) as any,
     media: null,
     setMedia: vi.fn(),
     container,
@@ -73,5 +73,22 @@ describe('Hotkey', () => {
     container.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 
     expect(setVolume).toHaveBeenCalledExactlyOnceWith(0.45);
+  });
+
+  it('leaves the key to the page when the player lacks the action feature', () => {
+    const container = document.createElement('div');
+    const value = createContextValue(container);
+
+    render(
+      <Wrapper value={value}>
+        <Hotkey keys="i" action="togglePictureInPicture" />
+      </Wrapper>
+    );
+
+    const event = new KeyboardEvent('keydown', { key: 'i', bubbles: true, cancelable: true });
+
+    container.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
   });
 });
